@@ -474,6 +474,26 @@ if (ready(q) && ready(e)) {
 - A handle stands for the name, not a slot or connector: move the
   instrument to another connector and the script keeps working. `ready()`
   is 0 while it's absent.
+- **Two special names** work with any instrument, whatever its `GNAME`
+  (for a script delivered with whichever instrument the customer
+  connects):
+
+  | Name | Talks to |
+  |---|---|
+  | `device("*")` | the connected instrument on the lowest connector (the same rule automatic data port 1 uses); a bridge behind an instrument's own hub (slot 5-8) only if nothing is on 1-4 |
+  | `device("#n")` | whatever is on slot `n` (1-8; connector `n` for 1-4) |
+
+  Like a name, these are worked out again on every command, so the script
+  follows a swap. With several instruments connected, `"*"` picks the
+  lowest connector, so use `"#n"` or a name there.
+
+  ```
+  rf = device("*");                 // whatever RF generator is plugged in
+  if (ready(rf)) {
+      f = dcmd(rf, "GFREQ");
+      d = dcmdf(rf, "GDRV");
+  }
+  ```
 - `dcmd()`/`dcmdf()` go through the instrument's arbiter like any host
   command: they wait their turn, never interleave with a host app using
   the same instrument, and the reply goes only to the script. The script

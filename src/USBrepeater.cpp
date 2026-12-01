@@ -2692,10 +2692,34 @@ static char      scriptDevName[SCRIPT_DEV_NAMES][DEV_NAME_LEN];
 static inline ScriptReq &reqOf(uint8_t src) { return scriptReq[src - SRC_REQ0]; }
 
 // The slot (0-based) a handle's instrument is in right now, or -1.
+// A handle's slot is worked out again on every call, so a script follows its
+// instrument. Besides a real name (its GNAME), device() takes two special
+// names that don't depend on the instrument's name (2026-12-01, for scripts
+// delivered with whatever instrument the customer connects):
+//   "*"   the connected instrument on the lowest slot, i.e. the lowest
+//         connector (the same rule automatic data port 1 uses); a bridge
+//         behind an instrument's own hub (slot 5-8) only if nothing is on 1-4
+//   "#n"  whatever is on slot n (1-8; connector n for 1-4), any name
+// A device that hasn't been identified yet (or never answers GNAME) still
+// counts for these two; ready() is 0 while its name query is in progress.
 static int8_t handleSlot(int32_t h)
 {
   if (h < 1 || h > SCRIPT_DEV_NAMES || scriptDevName[h - 1][0] == '\0') return -1;
-  return slotByName(scriptDevName[h - 1]);
+  const char *name = scriptDevName[h - 1];
+  if (name[0] == '*' && name[1] == '\0')
+  {
+    for (uint8_t i = 0; i < DEVPORT_COUNT; i++)
+      if (slotConnected(i)) return (int8_t)i;
+    return -1;
+  }
+  if (name[0] == '#')
+  {
+    char *end;
+    long n = strtol(name + 1, &end, 10);
+    if (end == name + 1 || *end != '\0' || n < 1 || n > DEVPORT_COUNT) return -1;
+    return slotConnected((uint8_t)(n - 1)) ? (int8_t)(n - 1) : -1;
+  }
+  return slotByName(name);
 }
 
 // Same reply rules as GAACE_Script's cmd() bridge: after the ACK, nothing

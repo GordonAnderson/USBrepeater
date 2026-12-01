@@ -672,6 +672,14 @@ Facts this design relies on (per the user):
      detected, 21 recoveries (about 3 per stalled unplug, one per hub
      request, so about 0.3 s of extra delay). `GDEVPATH`'s hub rows now
      end with a `stallRecoveries` count.
+   - **Added (2026-12-01): scripts can talk to an instrument without knowing
+     its name.** `device("*")` = the connected instrument on the lowest
+     slot; `device("#n")` = whatever is on slot n. Both resolved on every
+     command, in `handleSlot()` (Section 6e); no compiler change. Tested on
+     unit 21142560 with RFgen on connector 1: `"*"`, `"#1"` and `"RFgen"` all
+     `ready` = 1 and `GFREQ` = 1172000, `dcmdf(*, GDRV)` = 6.92; `"#2"`
+     (empty) and `"#9"` (no such slot) `ready` = 0, `dcmd` = 0. Not yet tested:
+     `"*"` following an instrument to another connector.
    - **Fixed (2026-11-25): long control-port replies over TCP lost their end.**
      Ethernet test on the second unit (serial 21630090, DHCP 192.168.68.68):
      `GETHSTAT` stopped after the first data-port flag, `GDEVPATH` gave 95 of
