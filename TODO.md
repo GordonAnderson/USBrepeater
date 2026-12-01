@@ -450,6 +450,20 @@ yet to test against.** `src/USBrepeater.cpp` Section 5:
       -11.17 V to +10.93 V before the ADC clips. Then `CALREF` (RefCal =
       3110.06 counts), `SAVE`, and a reboot: all three values came back,
       and an unsaved change was discarded as expected.
+- [x] **AIN calibration, second unit (serial 21630090), 2026-12-01.** Same
+      method (bench source + meter at AIN, 30 `GADC` reads per point, filter
+      off):
+
+      | Input | Counts | Default scale | Calibrated |
+      |---|---|---|---|
+      | 0 V | 2069.04 | +0.105 V | -0.004 V |
+      | +10 V | 3913.81 | +9.971 V | +10.002 V |
+      | -10 V | 221.96 | -9.773 V | -10.002 V |
+      | +5 V (check point, not in the fit) | 2991.64 | | +5.002 V |
+
+      Fit `SADCM,0.0054173` / `SADCB,-11.20453`: within +/-4 mV over +/-10 V,
+      halves differ 0.13 % in slope, noise about 0.1 count. Range about
+      -11.20 V to +10.98 V. `CALREF` = 3106.94. Saved; survived a reboot.
 - [x] **REF reads 3110 counts, about 2.51 V** — as expected for the 2.5 V
       reference this board has (the 1.25 V note was a part-number mix-up).
 
